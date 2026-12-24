@@ -1,0 +1,59 @@
+{
+  "name": "splunk-observability",
+  "displayName": "MCP connector for Splunk Observability Cloud",
+  "version": "0.1.0",
+  "description": "Unofficial connector that links your agent to the Splunk-hosted MCP Gateway for Splunk Observability Cloud over remote streamable HTTP. Inspect APM services, traces, metrics and detector alerts. Not affiliated with or endorsed by Splunk.",
+  "author": {
+    "name": "clebervisconti"
+  },
+  "homepage": "https://github.com/clebervisconti/splunk-observability-connector",
+  "repository": "https://github.com/clebervisconti/splunk-observability-connector",
+  "license": "MIT",
+  "keywords": [
+    "splunk",
+    "splunk observability cloud",
+    "apm",
+    "mcp",
+    "metrics",
+    "traces",
+    "signalfx",
+    "claude-code",
+    "grok"
+  ],
+  "icon": "./assets/logo.png",
+  "userConfig": {
+    "splunk_o11y_mcp_url": {
+      "type": "string",
+      "title": "Splunk MCP Gateway URL",
+      "description": "https://region-<SCS_Region>.api.scs.splunk.com/system/mcp-gateway/v1/ where <SCS_Region> matches your realm: eu0=dub10, eu1=fra10, eu2=lon10, us0=iad10, us1/us2/us3=pdx10, jp0=tyo10, au0=syd10, sg0=sin10.",
+      "required": true,
+      "default": "https://region-pdx10.api.scs.splunk.com/system/mcp-gateway/v1/"
+    },
+    "splunk_o11y_token": {
+      "type": "string",
+      "title": "Splunk Observability Cloud API access token",
+      "description": "Organization access token with the API permission only (read), sent as the X-SF-TOKEN header. Stored in Claude Code's credential store, never in this plugin.",
+      "required": true,
+      "sensitive": true
+    },
+    "splunk_o11y_realm": {
+      "type": "string",
+      "title": "Splunk Observability Cloud realm",
+      "description": "Your realm, sent as the X-SF-REALM header.",
+      "required": true,
+      "options": [
+        "us0",
+        "us1",
+        "us2",
+        "us3",
+        "eu0",
+        "eu1",
+        "eu2",
+        "jp0",
+        "au0",
+        "sg0"
+      ],
+      "default": "us1"
+    }
+  }
+}

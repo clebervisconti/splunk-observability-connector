@@ -1,0 +1,63 @@
+{
+  "name": "splunk-observability",
+  "displayName": "MCP connector for Splunk Observability Cloud",
+  "version": "0.1.0",
+  "description": "Unofficial connector that links your agent to the Splunk-hosted MCP Gateway for Splunk Observability Cloud over remote streamable HTTP. Inspect APM services, traces, metrics and detector alerts. Not affiliated with or endorsed by Splunk.",
+  "author": {
+    "name": "clebervisconti"
+  },
+  "license": "MIT",
+  "logo": "assets/logo.png",
+  "keywords": [
+    "splunk",
+    "splunk observability cloud",
+    "apm",
+    "mcp",
+    "metrics",
+    "traces",
+    "signalfx"
+  ],
+  "category": "observability",
+  "mcpServers": "./mcp.json",
+  "skills": "./skills/",
+  "variables": {
+    "type": "object",
+    "properties": {
+      "SPLUNK_O11Y_MCP_URL": {
+        "type": "string",
+        "title": "Splunk MCP Gateway URL",
+        "description": "https://region-<SCS_Region>.api.scs.splunk.com/system/mcp-gateway/v1/ where <SCS_Region> matches your realm: eu0=dub10, eu1=fra10, eu2=lon10, us0=iad10, us1/us2/us3=pdx10, jp0=tyo10, au0=syd10, sg0=sin10. Example for us1: https://region-pdx10.api.scs.splunk.com/system/mcp-gateway/v1/",
+        "pattern": "^https://region-[a-z0-9]+\\.api\\.scs\\.splunk\\.com/",
+        "default": "https://region-pdx10.api.scs.splunk.com/system/mcp-gateway/v1/"
+      },
+      "SPLUNK_O11Y_TOKEN": {
+        "type": "string",
+        "title": "Splunk Observability Cloud API access token",
+        "description": "Organization access token with the API permission only (read), sent as the X-SF-TOKEN header. Stored by the host, never in this plugin."
+      },
+      "SPLUNK_O11Y_REALM": {
+        "type": "string",
+        "title": "Splunk Observability Cloud realm",
+        "description": "Your realm, sent as the X-SF-REALM header.",
+        "enum": [
+          "us0",
+          "us1",
+          "us2",
+          "us3",
+          "eu0",
+          "eu1",
+          "eu2",
+          "jp0",
+          "au0",
+          "sg0"
+        ],
+        "default": "us1"
+      }
+    },
+    "required": [
+      "SPLUNK_O11Y_MCP_URL",
+      "SPLUNK_O11Y_TOKEN",
+      "SPLUNK_O11Y_REALM"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "splunk-observability": {
+      "type": "http",
+      "url": "${user_config.splunk_o11y_mcp_url}",
+      "headers": {
+        "X-SF-TOKEN": "${user_config.splunk_o11y_token}",
+        "X-SF-REALM": "${user_config.splunk_o11y_realm}"
+      }
+    }
+  }
+}
