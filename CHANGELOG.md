@@ -16,6 +16,23 @@ All notable changes to this project are documented here. The format follows [Kee
 - Client matrix and separate install and configuration steps for Grok Bot, Grok Build, Grok and Claude Code, plus an explanation of why Claude.ai / Claude Desktop custom connectors are not claimed (the gateway needs the custom headers `X-SF-TOKEN` and `X-SF-REALM`).
 - Architecture diagram shows both plugin formats and the custom connector limit.
 - Validator checks for the Claude manifest and `.mcp.json`: JSON parsing, documented `userConfig` keys, every `${user_config.KEY}` declared and used, secrets marked sensitive with no default, no literal credentials, same name and version as the Grok manifest.
+- Tool reference grouped by area, with a one-line description, a read/query/action label, and a note that the list comes from vendor documentation and was not checked against a live server.
+- Workflow skills `splunk-observability-investigate-apm`, `splunk-observability-review-alerts` and `splunk-observability-explore-metrics`, linked from the README with the existing safety skill.
+- Separate install, configuration and troubleshooting notes for Grok Bot, Grok Build, Grok, Claude Code, and Claude.ai / Claude Desktop custom connectors, plus example prompts per workflow.
+- Review of the Claude Code baseline in `docs/REVIEW-grok-build.md`.
+
+### Changed
+
+- Removed the undocumented `pattern` keyword from the Grok `SPLUNK_O11Y_MCP_URL` variable schema. Grok Build documents a fixed set of variable schema keywords that does not include `pattern`.
+- Install docs now cite verified public menu names where they exist, and say plainly where a Grok Bot, Grok or custom-header path is unverified.
+- Validator now checks every `skills/*/SKILL.md` for `name` and `description` frontmatter, and rejects undocumented Grok variable schema keywords.
+- Architecture diagram text now refers to shared skills rather than a single safety skill. `docs/architecture.png` was re-rendered from the SVG.
+
+### Fixed
+
+- Usage guide no longer asks for an unrelated scope such as an index, organization or network.
+- Security policy no longer mentions an `examples/` directory that this repository does not contain.
+- README no longer claims that no public Grok plugin documentation was verified.
 
 ### Notes
 

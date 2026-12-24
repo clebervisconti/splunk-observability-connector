@@ -26,8 +26,7 @@
       "SPLUNK_O11Y_MCP_URL": {
         "type": "string",
         "title": "Splunk MCP Gateway URL",
-        "description": "https://region-<SCS_Region>.api.scs.splunk.com/system/mcp-gateway/v1/ where <SCS_Region> matches your realm: eu0=dub10, eu1=fra10, eu2=lon10, us0=iad10, us1/us2/us3=pdx10, jp0=tyo10, au0=syd10, sg0=sin10. Example for us1: https://region-pdx10.api.scs.splunk.com/system/mcp-gateway/v1/",
-        "pattern": "^https://region-[a-z0-9]+\\.api\\.scs\\.splunk\\.com/",
+        "description": "https://region-<SCS_Region>.api.scs.splunk.com/system/mcp-gateway/v1/ where <SCS_Region> matches your realm: eu0=dub10, eu1=fra10, eu2=lon10, us0=iad10, us1/us2/us3=pdx10, jp0=tyo10, au0=syd10, sg0=sin10. Example for us1: https://region-pdx10.api.scs.splunk.com/system/mcp-gateway/v1/. Check the URL against that realm table before saving it.",
         "default": "https://region-pdx10.api.scs.splunk.com/system/mcp-gateway/v1/"
       },
       "SPLUNK_O11Y_TOKEN": {
