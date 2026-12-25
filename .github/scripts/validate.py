@@ -25,9 +25,11 @@ Checks:
 4. No literal credentials: credential headers in either MCP file must be made
    of placeholders only, and no file contains a bearer token or API-key-shaped
    literal. The two formats must not mix placeholder styles.
-5. Manifest paths (logo, icon, mcpServers, skills) exist; skills have
-   frontmatter.
+5. Manifest paths (logo, icon, mcpServers, skills) exist; every
+   skills/*/SKILL.md (and any other SKILL.md) has frontmatter with name
+   and description.
 6. Hygiene: no publisher placeholder, home paths or email addresses.
+7. Grok variable properties use only documented JSON Schema keywords.
 """
 import json
 import re
@@ -49,6 +51,11 @@ SECRET_KEY_RE = re.compile(r"(token|secret|password|api_key|apikey|credential|pr
 USERCONFIG_KEYS = {"type", "title", "description", "required", "default", "options",
                    "multiple", "sensitive", "min", "max"}
 USERCONFIG_TYPES = {"string", "number", "boolean", "directory", "file"}
+# Keywords documented for Grok Build plugin variables. `pattern` is not listed.
+GROK_VAR_KEYS = {
+    "type", "title", "description", "default", "enum", "const",
+    "minLength", "maxLength", "minimum", "maximum",
+}
 errors = []
 
 
@@ -98,6 +105,13 @@ declared = set(manifest.get("variables", {}).get("properties", {}))
 required = set(manifest.get("variables", {}).get("required", []))
 for r in required - declared:
     err(f"required variable {r} is not a declared property")
+for key, prop in manifest.get("variables", {}).get("properties", {}).items():
+    if not isinstance(prop, dict):
+        err(f"Grok variable {key} must be an object")
+        continue
+    extra = sorted(set(prop) - GROK_VAR_KEYS)
+    if extra:
+        err(f"Grok variable {key} uses undocumented schema keywords: {extra}")
 
 
 def vars_in(path):
@@ -261,11 +275,33 @@ if claude is not None:
         val = claude.get(key)
         if isinstance(val, str) and not (ROOT / val).exists():
             err(f".claude-plugin {key} path does not exist: {val}")
-for skill in files("SKILL.md"):
+
+
+def check_skill_frontmatter(skill):
     text = skill.read_text(encoding="utf-8")
     m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
     if not m or not re.search(r"^name:\s*\S", m.group(1), re.M) or not re.search(r"^description:\s*\S", m.group(1), re.M):
         err(f"{rel(skill)} needs frontmatter with name and description")
+    else:
+        ok(f"skill  {rel(skill)}")
+
+
+skill_files = []
+skills_root = ROOT / "skills"
+if skills_root.is_dir():
+    for skill_dir in sorted(p for p in skills_root.iterdir() if p.is_dir()):
+        skill = skill_dir / "SKILL.md"
+        if not skill.is_file():
+            err(f"{rel(skill_dir)} is missing SKILL.md")
+            continue
+        skill_files.append(skill)
+        check_skill_frontmatter(skill)
+else:
+    err("missing skills/ directory")
+
+for skill in files("SKILL.md"):
+    if skill not in skill_files:
+        check_skill_frontmatter(skill)
 
 # 6. Hygiene (patterns assembled so this file does not match itself) ---------
 patterns = {

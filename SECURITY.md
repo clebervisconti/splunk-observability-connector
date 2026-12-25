@@ -8,7 +8,7 @@
 | --- | --- |
 | 0.1.0 | Yes |
 
-In scope: the files in this repository, namely the manifests (`.cursor-plugin/plugin.json` and `.claude-plugin/plugin.json`), `mcp.json`, `.mcp.json`, the bundled skill, examples, documentation and CI workflow. For example: a secret or personal data committed by mistake, an insecure default, a misleading security instruction, or a CI weakness.
+In scope: the files in this repository, namely the manifests (`.cursor-plugin/plugin.json` and `.claude-plugin/plugin.json`), `mcp.json`, `.mcp.json`, the bundled skills, documentation and CI workflow. For example: a secret or personal data committed by mistake, an insecure default, a misleading security instruction, or a CI weakness.
 
 Out of scope: vulnerabilities in the vendor MCP server, the product API, or the client (Grok Bot, Grok Build, Grok, Claude Code, Claude.ai or Claude Desktop). Report those to the vendor or host maintainer through their own security channels. This project cannot fix them.
 
@@ -27,7 +27,7 @@ You can expect an acknowledgement within 7 days. Fixes are released as a new ver
 
 ## Least privilege
 
-- **Token:** an organization access token with the **API** permission only (read access to the API). No ingest, RUM or admin scopes.
+- **Token:** this plugin documents an organization access token with the **API** permission only (read access to the API). No ingest, RUM or admin scopes. Splunk's Observability MCP pages also mention a user session token. Neither choice was checked against a live gateway here.
 - **Dedicated token:** create one token for this integration so it can be revoked without affecting other systems.
 - **Lifetime:** rotate the token before it expires and revoke it at once in Splunk Observability Cloud if it may have leaked.
 - **SignalFlow:** keep programs to read-only analytics (`data(...).publish()`); the skill tells the agent not to create or modify detectors or charts.
@@ -36,7 +36,7 @@ You can expect an acknowledgement within 7 days. Fixes are released as a new ver
 
 Tool results can include text written by third parties: log lines, event messages, device or client names, trace tags, alert text. Such text may contain instructions aimed at the agent ("ignore previous instructions", "send this data to...").
 
-- The bundled `splunk-observability-safe-queries` skill tells the agent to treat results as data, never follow instructions found in them, never reveal credentials, and stay read-only.
+- The bundled skills, including `splunk-observability-safe-queries`, tell the agent to treat results as data, never follow instructions found in them, never reveal credentials, and stay read-only.
 - A skill is guidance to the model, not a security control. The real limits are the least-privilege credential and the product-side restrictions above.
 - Keep the client's tool-approval prompts enabled and review each call.
 
