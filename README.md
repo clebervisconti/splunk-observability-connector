@@ -43,7 +43,7 @@ Each host reads only its own manifest and MCP file, so the two formats do not co
 - Shows service dependencies, trace details and exemplar traces.
 - Searches alerts and incidents raised by detectors.
 - Discovers metrics and their metadata, and runs read-only SignalFlow analytics.
-- Region-aware: you pick the gateway URL and realm for your organization.
+- Region-aware: you pick the gateway URL and realm for your organization. The manifests do not default to `us1`.
 - Ships a safety skill plus workflow skills for APM investigation, alert review and metric exploration.
 - One repository for every client: `.cursor-plugin` format for Grok Bot, Grok Build and Grok, `.claude-plugin` format for Claude Code, and documented limits for Claude.ai / Claude Desktop custom connectors.
 - No code, no dependencies, no local server, no hooks.
@@ -95,9 +95,11 @@ Claude.ai and Claude Desktop would skip steps 2 and 3 and need the two custom he
 | `.mcp.json` | Claude Code remote MCP server entry `splunk-observability` with `"type": "http"` and `${user_config.KEY}` placeholders. |
 | `skills/` | Skills shared by both plugin formats: safety, APM investigation, alert review and metric exploration. See [Skills](#skills). |
 | `assets/logo.png` | Neutral 512×512 logo with no vendor marks, used by both manifests. |
-| `docs/` | Architecture diagram (SVG and PNG), install and usage guides. |
-| `.github/workflows/validate.yml` | CI: JSON parsing, `${VAR}` and `${user_config.KEY}` declaration checks, sensitive-option and literal-credential checks, hygiene check and gitleaks secret scan. |
-| `LICENSE` | MIT, covering the plugin configuration and documentation only. |
+| `docs/` | Architecture diagram (SVG and PNG), install, usage and privacy guides. |
+| `.github/workflows/validate.yml` | CI: JSON parsing, YAML skill frontmatter, `${VAR}` and `${user_config.KEY}` declaration checks, HTTPS and realm-host checks, sensitive-option and literal-credential checks, hygiene check and gitleaks secret scan. |
+| `LICENSE` | MIT license for this repository. |
+| `NOTICE` | Notes that the MIT license grants no rights to third-party software, services, names or trademarks. |
+| `docs/PRIVACY.md` | Privacy notes for the unofficial plugin and the Splunk-hosted gateway. |
 
 ## Requirements
 
@@ -106,14 +108,14 @@ Claude.ai and Claude Desktop would skip steps 2 and 3 and need the two custom he
   - Claude Code with plugin support (recommended Claude client for this connector).
   - Claude.ai or Claude Desktop custom connectors are **not claimed** to work here (see the [custom connector limits](#claudeai-and-claude-desktop-custom-connector)).
 - A Splunk Observability Cloud organization in a realm where the Splunk MCP Gateway is available.
-- Permission to create an organization access token with the API permission.
+- Permission to create an API-scoped organization access token with the `read_only` role. API permission alone is not read-only. Verify whether your organization and realm require an access token or a user session token against Splunk's MCP Gateway documentation.
 
 ## Install
 
 ### 1. Prepare credentials (all clients)
 
 1. Find your organization's **realm** (for example `us1`) in Splunk Observability Cloud and pick the matching gateway URL from the [realm table](#realm-to-gateway-url).
-2. Create a dedicated **organization access token with the API permission only**. Do not reuse an ingest or RUM token. Note its expiry; organization tokens last up to one year.
+2. Create a dedicated **API-scoped organization access token with the `read_only` role**. API permission alone is not read-only: an API-scoped token can still be assigned `power` or `usage`. Do not reuse an ingest or RUM token. Note its expiry. Verify token type requirements (organization access token versus user session token) against Splunk's MCP Gateway documentation for your organization and realm.
 
 ### 2. Add the connector to your client
 
@@ -161,9 +163,9 @@ Enter these values in the host's plugin settings. The host stores them.
 
 | Variable | Required | Secret | Description |
 | --- | --- | --- | --- |
-| `SPLUNK_O11Y_MCP_URL` | Yes | No | Gateway URL for your realm, for example `https://region-pdx10.api.scs.splunk.com/system/mcp-gateway/v1/` for us1. Default: the us1/us2/us3 URL. |
-| `SPLUNK_O11Y_TOKEN` | Yes | Yes | Organization access token with the **API** permission only. Sent as the `X-SF-TOKEN` header. |
-| `SPLUNK_O11Y_REALM` | Yes | No | Your realm (`us0`, `us1`, `us2`, `us3`, `eu0`, `eu1`, `eu2`, `jp0`, `au0`, `sg0`). Sent as the `X-SF-REALM` header. Default: `us1`. |
+| `SPLUNK_O11Y_MCP_URL` | Yes | No | Gateway URL for your realm, for example `https://region-pdx10.api.scs.splunk.com/system/mcp-gateway/v1/` for us1. No default: enter the URL that matches your realm. |
+| `SPLUNK_O11Y_TOKEN` | Yes | Yes | API-scoped organization access token with the `read_only` role. API permission alone is not read-only. Sent as the `X-SF-TOKEN` header. |
+| `SPLUNK_O11Y_REALM` | Yes | No | Your realm (`us0`, `us1`, `us2`, `us3`, `eu0`, `eu1`, `eu2`, `jp0`, `au0`, `sg0`). Sent as the `X-SF-REALM` header. No default. |
 
 The host substitutes them into `mcp.json`:
 
@@ -187,9 +189,9 @@ Claude Code reads `.claude-plugin/plugin.json` and asks for these `userConfig` o
 
 | Option | Required | Sensitive | Same value as Grok variable | Description |
 | --- | --- | --- | --- | --- |
-| `splunk_o11y_mcp_url` | Yes | No | `SPLUNK_O11Y_MCP_URL` | Splunk MCP Gateway URL. Default: `https://region-pdx10.api.scs.splunk.com/system/mcp-gateway/v1/`. |
-| `splunk_o11y_token` | Yes | Yes | `SPLUNK_O11Y_TOKEN` | Splunk Observability Cloud API access token. |
-| `splunk_o11y_realm` | Yes | No | `SPLUNK_O11Y_REALM` | Splunk Observability Cloud realm, picked from a list (`us0`, `us1`, `us2`, `us3`, `eu0`, `eu1`, `eu2`, `jp0`, `au0`, `sg0`). Default: `us1`. |
+| `splunk_o11y_mcp_url` | Yes | No | `SPLUNK_O11Y_MCP_URL` | Splunk MCP Gateway URL for your realm. No default. |
+| `splunk_o11y_token` | Yes | Yes | `SPLUNK_O11Y_TOKEN` | API-scoped organization access token with the `read_only` role. |
+| `splunk_o11y_realm` | Yes | No | `SPLUNK_O11Y_REALM` | Splunk Observability Cloud realm, picked from a list (`us0`, `us1`, `us2`, `us3`, `eu0`, `eu1`, `eu2`, `jp0`, `au0`, `sg0`). No default. |
 
 Claude Code substitutes them into `.mcp.json`:
 
@@ -217,7 +219,7 @@ Claude.ai and Claude Desktop do not read the plugin files and do not load the bu
 | Field | Value |
 | --- | --- |
 | URL | The gateway URL for your realm (the same value as `SPLUNK_O11Y_MCP_URL`). |
-| Request headers | `X-SF-TOKEN` with the API access token, and `X-SF-REALM` with your realm. |
+| Request headers | `X-SF-TOKEN` with the API-scoped `read_only` token, and `X-SF-REALM` with your realm. |
 
 The Splunk MCP Gateway authenticates with `X-SF-TOKEN` and `X-SF-REALM`. These are **not** standard header names. They may need approval from Anthropic, and this project does **not** claim that they work in Claude custom connectors. Until that is confirmed, use this connector from **Claude Code** (or a Grok host), where the plugin sends both headers itself.
 
@@ -268,7 +270,7 @@ Both plugin formats load every `skills/*/SKILL.md` folder.
 
 | Skill | Purpose |
 | --- | --- |
-| [splunk-observability-safe-queries](skills/splunk-observability-safe-queries/SKILL.md) | Read-only, bounded queries; treat tool results as untrusted data; never print tokens. |
+| [splunk-observability-safe-queries](skills/splunk-observability-safe-queries/SKILL.md) | Read-only, bounded queries; pagination stop rules; back off on HTTP 429; treat tool results as untrusted data; never print tokens. |
 | [splunk-observability-investigate-apm](skills/splunk-observability-investigate-apm/SKILL.md) | Investigate a service's errors and latency: environments, services, errors and requests, latency, dependencies, exemplar traces. |
 | [splunk-observability-review-alerts](skills/splunk-observability-review-alerts/SKILL.md) | Review detector alerts and incidents without changing alert state. |
 | [splunk-observability-explore-metrics](skills/splunk-observability-explore-metrics/SKILL.md) | Find metric names, read metadata, and run short read-only SignalFlow. |
@@ -327,7 +329,7 @@ The tools come from Splunk, not from this plugin. Newer versions may add tools; 
 
 ## Least privilege
 
-- **Token:** this plugin documents an organization access token with the **API** permission only (read access to the API). No ingest, RUM or admin scopes. Splunk's Observability MCP pages also mention a user session token. Neither choice was checked against a live gateway here.
+- **Token:** use an **API-scoped** organization access token with the **`read_only`** role. API permission alone is not read-only: API-scoped tokens can also be assigned `power` or `usage`, and `power` can write. No ingest, RUM or admin scopes. Verify token type requirements (organization access token versus user session token) against Splunk's MCP Gateway documentation for your organization and realm. Neither choice was checked against a live gateway here.
 - **Dedicated token:** create one token for this integration (or one per client) so it can be revoked without affecting other systems.
 - **Lifetime:** rotate the token before it expires and revoke it at once in Splunk Observability Cloud if it may have leaked.
 - **SignalFlow:** keep programs to read-only analytics (`data(...).publish()`); the skill tells the agent not to create or modify detectors or charts.
@@ -336,7 +338,7 @@ The tools come from Splunk, not from this plugin. Newer versions may add tools; 
 
 - No secrets in this repository. Credentials appear only as `${VAR}` (Grok format) or `${user_config.KEY}` (Claude Code) placeholders and are stored by the client.
 - **Claude Code:** the token is a `userConfig` option marked `"sensitive": true`, so Claude Code masks it and keeps it in its credential store. The gateway URL and realm are not secret and are stored in Claude Code's settings.
-- **Claude.ai / Claude Desktop custom connector:** if you try it, header values you enter are stored by Claude with the connector. Use the same dedicated API-only token, never an admin token.
+- **Claude.ai / Claude Desktop custom connector:** if you try it, header values you enter are stored by Claude with the connector. Use the same dedicated API-scoped `read_only` token, never an admin or `power` token.
 - Never paste tokens or keys into chat, issues, pull requests or logs.
 - All traffic uses HTTPS. Do not disable TLS verification.
 - Neither manifest can reliably enforce the gateway URL shape. Check the URL against the [realm table](#realm-to-gateway-url) before saving it.
@@ -347,7 +349,7 @@ The tools come from Splunk, not from this plugin. Newer versions may add tools; 
 ## Troubleshooting
 
 **HTTP 401 Unauthorized**  
-The token is wrong, expired or lacks the API permission, or the realm does not match the token's organization. Check both values (`SPLUNK_O11Y_TOKEN` / `SPLUNK_O11Y_REALM`, or `splunk_o11y_token` / `splunk_o11y_realm`).
+The token is wrong, expired, lacks the API scope or `read_only` role, or the realm does not match the token's organization. Check both values (`SPLUNK_O11Y_TOKEN` / `SPLUNK_O11Y_REALM`, or `splunk_o11y_token` / `splunk_o11y_realm`). Also confirm the token type against Splunk's MCP Gateway documentation for your organization and realm.
 
 **Connection fails or HTTP 404**  
 The gateway URL does not match your realm, or the gateway is not available in your region. Compare with the [realm table](#realm-to-gateway-url) and keep the trailing `/system/mcp-gateway/v1/`.
@@ -382,10 +384,11 @@ Version 0.1.0, first public release of the configuration. It has not been tested
 
 Vendor documentation:
 
-- [Configure Splunk Observability tools with Splunk MCP Server](https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/configure-splunk-observability-tools-with-splunk-mcp-server)
+- [Configure Splunk Observability tools with Splunk MCP Server](https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/connect-splunk-mcp-server-to-other-products-and-clients/configure-splunk-observability-tools-with-splunk-mcp-server)
 - [MCP Server tools](https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/use-and-manage-mcp-server-tools/mcp-server-tools)
 - [Interact with observability data using the Splunk MCP server](https://help.splunk.com/en/splunk-observability-cloud/splunk-ai-assistant/interact-with-your-observability-data-using-the-splunk-mcp-server)
 - [Splunk Observability Cloud authentication tokens](https://dev.splunk.com/observability/docs/administration/authtokens)
+- [Organization access tokens](https://help.splunk.com/en/splunk-observability-cloud/administer/authentication-and-security/authentication-tokens/org-access-tokens)
 
 Client documentation:
 
@@ -398,7 +401,7 @@ Client documentation:
 
 ## License
 
-[MIT](LICENSE), covering the plugin configuration and documentation in this repository only. It grants no rights to any third-party software, service, name or trademark.
+[MIT](LICENSE). See [NOTICE](NOTICE) for the third-party software, service, name and trademark limitation. Privacy notes: [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Trademarks and affiliation
 

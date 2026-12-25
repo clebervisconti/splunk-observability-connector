@@ -22,14 +22,14 @@ Menu names below are taken from public client documentation where that documenta
   - Claude Code with plugin support (recommended Claude client for this connector).
   - Claude.ai or Claude Desktop custom connectors are **not claimed** to work here (see [4E](#4e-claudeai-and-claude-desktop-custom-connector)).
 - A Splunk Observability Cloud organization in a realm where the Splunk MCP Gateway is available.
-- Permission to create a credential the gateway accepts. This plugin documents a dedicated organization access token with the API permission. Splunk's Observability MCP pages also mention a user session token. Neither choice was checked against a live gateway for this release.
+- Permission to create a credential the gateway accepts. This plugin documents a dedicated **API-scoped** organization access token with the **`read_only`** role. API permission alone is not read-only. Verify token type requirements (organization access token versus user session token) against Splunk's MCP Gateway documentation for your organization and realm. Neither choice was checked against a live gateway for this release.
 
 ## 2. Prepare credentials on the product side
 
 These steps are the same for every client.
 
 1. Find your organization's **realm** (for example `us1`) in Splunk Observability Cloud and pick the matching gateway URL from the [realm table](#realm-to-gateway-url).
-2. Create a dedicated **organization access token with the API permission only**. Do not reuse an ingest or RUM token. Note its expiry; organization tokens last up to one year.
+2. Create a dedicated **API-scoped organization access token with the `read_only` role**. API permission alone is not read-only: an API-scoped token can still be assigned `power` or `usage`. Do not reuse an ingest or RUM token. Note its expiry. Verify token type requirements (organization access token versus user session token) against Splunk's MCP Gateway documentation for your organization and realm.
 
 Keep the credential somewhere safe until you configure the client in step 4. Do not save it in a file inside this repository.
 
@@ -104,9 +104,9 @@ If the host loaded the plugin, enter these values in the host's plugin variable 
 
 | Variable | Required | Secret | Description |
 | --- | --- | --- | --- |
-| `SPLUNK_O11Y_MCP_URL` | Yes | No | Gateway URL for your realm, for example `https://region-pdx10.api.scs.splunk.com/system/mcp-gateway/v1/` for us1. Default: the us1/us2/us3 URL. |
-| `SPLUNK_O11Y_TOKEN` | Yes | Yes | Organization access token with the **API** permission only. Sent as the `X-SF-TOKEN` header. |
-| `SPLUNK_O11Y_REALM` | Yes | No | Your realm (`us0`, `us1`, `us2`, `us3`, `eu0`, `eu1`, `eu2`, `jp0`, `au0`, `sg0`). Sent as the `X-SF-REALM` header. Default: `us1`. |
+| `SPLUNK_O11Y_MCP_URL` | Yes | No | Gateway URL for your realm, for example `https://region-pdx10.api.scs.splunk.com/system/mcp-gateway/v1/` for us1. No default: enter the URL that matches your realm. |
+| `SPLUNK_O11Y_TOKEN` | Yes | Yes | API-scoped organization access token with the `read_only` role. API permission alone is not read-only. Sent as the `X-SF-TOKEN` header. |
+| `SPLUNK_O11Y_REALM` | Yes | No | Your realm (`us0`, `us1`, `us2`, `us3`, `eu0`, `eu1`, `eu2`, `jp0`, `au0`, `sg0`). Sent as the `X-SF-REALM` header. No default. |
 
 The host stores the values and substitutes them into the `${VAR}` placeholders in `mcp.json` at connection time.
 
@@ -116,9 +116,9 @@ Claude Code reads `.claude-plugin/plugin.json` and asks for these `userConfig` o
 
 | Option | Required | Sensitive | Same value as Grok variable | Description |
 | --- | --- | --- | --- | --- |
-| `splunk_o11y_mcp_url` | Yes | No | `SPLUNK_O11Y_MCP_URL` | Splunk MCP Gateway URL. Default: `https://region-pdx10.api.scs.splunk.com/system/mcp-gateway/v1/`. |
-| `splunk_o11y_token` | Yes | Yes | `SPLUNK_O11Y_TOKEN` | Splunk Observability Cloud API access token. |
-| `splunk_o11y_realm` | Yes | No | `SPLUNK_O11Y_REALM` | Splunk Observability Cloud realm, picked from a list (`us0`, `us1`, `us2`, `us3`, `eu0`, `eu1`, `eu2`, `jp0`, `au0`, `sg0`). Default: `us1`. |
+| `splunk_o11y_mcp_url` | Yes | No | `SPLUNK_O11Y_MCP_URL` | Splunk MCP Gateway URL for your realm. No default. |
+| `splunk_o11y_token` | Yes | Yes | `SPLUNK_O11Y_TOKEN` | API-scoped organization access token with the `read_only` role. |
+| `splunk_o11y_realm` | Yes | No | `SPLUNK_O11Y_REALM` | Splunk Observability Cloud realm, picked from a list (`us0`, `us1`, `us2`, `us3`, `eu0`, `eu1`, `eu2`, `jp0`, `au0`, `sg0`). No default. |
 
 Claude Code substitutes them into the `${user_config.KEY}` placeholders in `.mcp.json`:
 
@@ -146,7 +146,7 @@ If you added a Grok Bot custom connector instead of the plugin, the gateway stil
 | Field | Value |
 | --- | --- |
 | URL | The gateway URL for your realm. |
-| Request headers | `X-SF-TOKEN` with the API access token, and `X-SF-REALM` with your realm. |
+| Request headers | `X-SF-TOKEN` with the API-scoped `read_only` token, and `X-SF-REALM` with your realm. |
 
 Grok Bot documents optional HTTP headers on a custom connector. This project has not confirmed that `X-SF-TOKEN` and `X-SF-REALM` are accepted there.
 
@@ -161,7 +161,7 @@ Claude.ai and Claude Desktop do not read the plugin files and do not load the bu
 | Field | Value |
 | --- | --- |
 | URL | The gateway URL for your realm (the same value as `SPLUNK_O11Y_MCP_URL`). |
-| Request headers | `X-SF-TOKEN` with the API access token, and `X-SF-REALM` with your realm. |
+| Request headers | `X-SF-TOKEN` with the API-scoped `read_only` token, and `X-SF-REALM` with your realm. |
 
 The Splunk MCP Gateway authenticates with `X-SF-TOKEN` and `X-SF-REALM`. These are **not** standard header names. They are **not confirmed** for Claude custom connectors, may need approval from Anthropic, and this project does **not** claim that they work there. Until that is confirmed, use this connector from **Claude Code** (or a Grok host that can send both headers).
 
@@ -217,7 +217,7 @@ More examples: [USAGE.md](USAGE.md).
 ### All clients
 
 **HTTP 401 Unauthorized**  
-The token is wrong, expired or lacks the needed permission, or the realm does not match the token's organization. Check both values (`SPLUNK_O11Y_TOKEN` / `SPLUNK_O11Y_REALM`, or `splunk_o11y_token` / `splunk_o11y_realm`).
+The token is wrong, expired, lacks the API scope or `read_only` role, or the realm does not match the token's organization. Check both values (`SPLUNK_O11Y_TOKEN` / `SPLUNK_O11Y_REALM`, or `splunk_o11y_token` / `splunk_o11y_realm`). Also confirm the token type against Splunk's MCP Gateway documentation for your organization and realm.
 
 **Connection fails or HTTP 404**  
 The gateway URL does not match your realm, or the gateway is not available in your region. Compare with the [realm table](#realm-to-gateway-url) and keep the trailing `/system/mcp-gateway/v1/`.
