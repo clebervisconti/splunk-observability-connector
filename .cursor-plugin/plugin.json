@@ -26,18 +26,17 @@
       "SPLUNK_O11Y_MCP_URL": {
         "type": "string",
         "title": "Splunk MCP Gateway URL",
-        "description": "https://region-<SCS_Region>.api.scs.splunk.com/system/mcp-gateway/v1/ where <SCS_Region> matches your realm: eu0=dub10, eu1=fra10, eu2=lon10, us0=iad10, us1/us2/us3=pdx10, jp0=tyo10, au0=syd10, sg0=sin10. Example for us1: https://region-pdx10.api.scs.splunk.com/system/mcp-gateway/v1/. Check the URL against that realm table before saving it.",
-        "default": "https://region-pdx10.api.scs.splunk.com/system/mcp-gateway/v1/"
+        "description": "Required. No default. Enter the HTTPS gateway URL for your realm: https://region-<SCS_Region>.api.scs.splunk.com/system/mcp-gateway/v1/ where <SCS_Region> matches eu0=dub10, eu1=fra10, eu2=lon10, us0=iad10, us1/us2/us3=pdx10, jp0=tyo10, au0=syd10, sg0=sin10. Check the URL against that realm table before saving it."
       },
       "SPLUNK_O11Y_TOKEN": {
         "type": "string",
         "title": "Splunk Observability Cloud API access token",
-        "description": "Organization access token with the API permission only (read), sent as the X-SF-TOKEN header. Stored by the host, never in this plugin."
+        "description": "API-scoped organization access token with the read_only role, sent as the X-SF-TOKEN header. API scope alone is not read-only. Verify access-token versus user-session-token requirements against Splunk MCP Gateway documentation for your organization and realm. Stored by the host, never in this plugin."
       },
       "SPLUNK_O11Y_REALM": {
         "type": "string",
         "title": "Splunk Observability Cloud realm",
-        "description": "Your realm, sent as the X-SF-REALM header.",
+        "description": "Required. No default. Your realm, sent as the X-SF-REALM header. Pick the realm that matches your organization; do not assume us1.",
         "enum": [
           "us0",
           "us1",
@@ -49,8 +48,7 @@
           "jp0",
           "au0",
           "sg0"
-        ],
-        "default": "us1"
+        ]
       }
     },
     "required": [

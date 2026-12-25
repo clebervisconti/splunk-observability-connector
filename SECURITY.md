@@ -27,7 +27,7 @@ You can expect an acknowledgement within 7 days. Fixes are released as a new ver
 
 ## Least privilege
 
-- **Token:** this plugin documents an organization access token with the **API** permission only (read access to the API). No ingest, RUM or admin scopes. Splunk's Observability MCP pages also mention a user session token. Neither choice was checked against a live gateway here.
+- **Token:** use an **API-scoped** organization access token with the **`read_only`** role. API permission alone is not read-only: API-scoped tokens can also be assigned `power` or `usage`, and `power` can write. No ingest, RUM or admin scopes. Verify token type requirements (organization access token versus user session token) against Splunk's MCP Gateway documentation for your organization and realm. Neither choice was checked against a live gateway here.
 - **Dedicated token:** create one token for this integration so it can be revoked without affecting other systems.
 - **Lifetime:** rotate the token before it expires and revoke it at once in Splunk Observability Cloud if it may have leaked.
 - **SignalFlow:** keep programs to read-only analytics (`data(...).publish()`); the skill tells the agent not to create or modify detectors or charts.

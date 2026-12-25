@@ -19,3 +19,4 @@ dist/
 *.zip
 *.tgz
 __pycache__/
+*.pyc
